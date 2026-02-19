@@ -1,0 +1,18 @@
+{
+  "watch": [
+    "src",
+    "tsconfig.json"
+  ],
+  "ext": "ts,json",
+  "ignore": [
+    "src/**/*.spec.ts",
+    "src/**/__tests__/**",
+    "node_modules",
+    "dist"
+  ],
+  "exec": "ts-node --project tsconfig.app.json src/main.ts",
+  "env": {
+    "NODE_ENV": "development"
+  },
+  "delay": 1000
+}

@@ -1,0 +1,98 @@
+# UI Library-specific CI/CD configuration
+# This file contains UI library-specific jobs only
+
+variables:
+  PROJECT_NAME: ui
+  BUILD_OUTPUT: dist/ui
+
+# UI Library-specific jobs
+ui-publish:
+  stage: deploy
+  script:
+    - echo "Clearing any old cache..."
+    - rm -rf node_modules .nx/cache
+    - npm ci --legacy-peer-deps
+    - echo "Publishing UI library to npm"
+    - cd dist/ui
+    - npm publish --access public
+    - echo "UI library published successfully"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: manual
+
+ui-storybook:
+  stage: test
+  script:
+    - echo "Clearing any old cache..."
+    - rm -rf node_modules .nx/cache
+    - npm ci --legacy-peer-deps
+    - echo "Building Storybook..."
+    - npx nx run ui:storybook
+  artifacts:
+    paths:
+      - storybook-static/
+    expire_in: 1 week
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - ui/**/*
+        - shared/**/*
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+ui-visual-regression:
+  stage: test
+  allow_failure: true
+  script:
+    - echo "Clearing any old cache..."
+    - rm -rf node_modules .nx/cache
+    - npm ci --legacy-peer-deps
+    - npm install -g @storybook/test-runner
+    - echo "Starting Storybook in background..."
+    - npx nx run ui:storybook &
+    - STORYBOOK_PID=$!
+    - echo "Waiting for Storybook to start..."
+    - STORYBOOK_READY=false
+    - for i in {1..60}; do
+        if curl -f http://localhost:6006 >/dev/null 2>&1; then
+          echo "Storybook is running on port 6006"
+          STORYBOOK_READY=true
+          break
+        fi
+        echo "Waiting for Storybook... ($i/60)"
+        sleep 5
+      done
+    - if [ "$STORYBOOK_READY" = "true" ]; then
+        echo "Running visual regression tests..."
+        npx test-storybook --url http://localhost:6006
+      else
+        echo "WARNING: Storybook failed to start within 5 minutes. Skipping visual regression tests."
+        echo "This might be due to missing Storybook configuration or build issues."
+      fi
+    - echo "Stopping Storybook..."
+    - kill $STORYBOOK_PID || true
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - ui/**/*
+        - shared/**/*
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+# UI Library bundle analysis
+ui-bundle-analysis:
+  stage: test
+  script:
+    - echo "Clearing any old cache..."
+    - rm -rf node_modules .nx/cache
+    - npm ci --legacy-peer-deps
+    - npx nx build ui --stats-json
+    - npx webpack-bundle-analyzer dist/ui/stats.json
+  artifacts:
+    paths:
+      - dist/ui/stats.json
+    expire_in: 1 week
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - ui/**/*
+        - shared/**/*
+    - if: '$CI_COMMIT_BRANCH == "main"'

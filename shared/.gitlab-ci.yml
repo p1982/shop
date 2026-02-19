@@ -1,0 +1,104 @@
+# Shared Library-specific CI/CD configuration
+# This file contains shared library-specific jobs only
+
+variables:
+  PROJECT_NAME: shared
+  BUILD_OUTPUT: dist/shared
+
+# Shared Library-specific jobs
+shared-build:
+  stage: build
+  script:
+    - echo "Clearing any old cache..."
+    - rm -rf node_modules .nx/cache
+    - npm ci --legacy-peer-deps
+    - echo "Building shared library..."
+    - npx nx build shared
+  artifacts:
+    paths:
+      - dist/shared/
+    expire_in: 1 week
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - shared/**/*
+        - nx.json
+        - tsconfig.base.json
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+shared-test:
+  stage: test
+  script:
+    - echo "Clearing any old cache..."
+    - rm -rf node_modules .nx/cache
+    - npm ci --legacy-peer-deps
+    - echo "Running shared library tests..."
+    - npx nx test shared --coverage
+  coverage: '/All files[^|]*\|[^|]*\s+([\d\.]+)/'
+  artifacts:
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage/shared/cobertura-coverage.xml
+    paths:
+      - coverage/shared/
+    expire_in: 1 week
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - shared/**/*
+        - nx.json
+        - tsconfig.base.json
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+shared-lint:
+  stage: lint
+  script:
+    - echo "Clearing any old cache..."
+    - rm -rf node_modules .nx/cache
+    - npm ci --legacy-peer-deps
+    - echo "Linting shared library..."
+    - npx nx lint shared
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - shared/**/*
+        - nx.json
+        - tsconfig.base.json
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+# Type checking for shared library
+shared-type-check:
+  stage: test
+  script:
+    - echo "Clearing any old cache..."
+    - rm -rf node_modules .nx/cache
+    - npm ci --legacy-peer-deps
+    - echo "Running type checking for shared library..."
+    - npx tsc --noEmit --project shared/tsconfig.json
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - shared/**/*
+        - tsconfig.base.json
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+# Documentation generation
+shared-docs:
+  stage: build
+  script:
+    - echo "Clearing any old cache..."
+    - rm -rf node_modules .nx/cache
+    - npm ci --legacy-peer-deps
+    - echo "Generating documentation for shared library..."
+    - npx typedoc shared/src/index.ts --out docs/shared
+  artifacts:
+    paths:
+      - docs/shared/
+    expire_in: 1 week
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - shared/**/*
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: manual

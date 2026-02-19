@@ -1,0 +1,72 @@
+# Frontend-specific CI/CD configuration
+# This file contains frontend-specific jobs only
+
+variables:
+  PROJECT_NAME: frontend
+  BUILD_OUTPUT: dist/frontend
+
+# Frontend-specific jobs
+frontend-deploy:
+  stage: deploy
+  script:
+    - npm ci --legacy-peer-deps
+    - echo "Deploying frontend to CDN"
+    - aws s3 sync dist/frontend/ s3://shop-frontend-bucket/ --delete
+    - aws cloudfront create-invalidation --distribution-id $CLOUDFRONT_DISTRIBUTION_ID --paths "/*"
+    - echo "Frontend deployment completed"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: manual
+
+frontend-lighthouse:
+  stage: test
+  image: node:22
+  script:
+    - npm ci --legacy-peer-deps
+    - npm install -g lighthouse
+    - lighthouse http://localhost:3000 --output=html --output-path=./lighthouse-report.html
+  artifacts:
+    paths:
+      - lighthouse-report.html
+    expire_in: 1 week
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - frontend/**/*
+        - shared/**/*
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+frontend-accessibility-test:
+  stage: test
+  script:
+    - npm ci --legacy-peer-deps
+    - npm install -g @axe-core/cli
+    - axe http://localhost:3000 --format json --output accessibility-report.json
+  artifacts:
+    paths:
+      - accessibility-report.json
+    expire_in: 1 week
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - frontend/**/*
+        - shared/**/*
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+# Frontend-specific build with optimization
+frontend-build-optimized:
+  stage: build
+  needs: [frontend-lint, frontend-test]
+  script:
+    - npx nx build frontend --configuration=production
+    - npx nx build frontend --configuration=staging
+  artifacts:
+    paths:
+      - dist/frontend/
+    expire_in: 1 week
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - frontend/**/*
+        - shared/**/*
+    - if: '$CI_COMMIT_BRANCH == "main"'

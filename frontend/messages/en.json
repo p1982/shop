@@ -1,0 +1,328 @@
+{
+  "common": {
+    "loading": "Loading...",
+    "error": "An error occurred",
+    "success": "Success",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "save": "Save",
+    "delete": "Delete",
+    "edit": "Edit",
+    "back": "Back",
+    "next": "Next",
+    "previous": "Previous",
+    "submit": "Submit",
+    "whatsapp": "Write to WhatsApp",
+    "telegram": "Write to Telegram",
+    "scrollToTop": "Scroll to top"
+  },
+  "auth": {
+    "signin": {
+      "title": "Sign In",
+      "email": "Email",
+      "password": "Password",
+      "forgotPassword": "Forgot password?",
+      "noAccount": "I don't have an account",
+      "signinButton": "Sign In",
+      "success": "Sign in successful",
+      "failed": "Sign in failed"
+    },
+    "signup": {
+      "title": "Sign Up",
+      "name": "Full Name",
+      "email": "Email",
+      "password": "Password",
+      "confirmPassword": "Confirm Password",
+      "agreeToTerms": "I agree to the privacy policy",
+      "haveAccount": "I already have an account",
+      "signupButton": "Sign Up",
+      "success": "Sign up successful",
+      "failed": "Sign up failed"
+    },
+    "oauth": {
+      "divider": "or",
+      "google": "Sign in with Google",
+      "facebook": "Sign in with Facebook"
+    }
+  },
+  "validation": {
+    "required": "This field is required",
+    "email": "Invalid email format",
+    "minLength": "Must contain at least {min} characters",
+    "maxLength": "Can contain a maximum of {max} characters",
+    "passwordMatch": "Passwords must match",
+    "passwordContainsName": "Password must not contain your name"
+  },
+  "emailConfirmation": {
+    "greeting": "Welcome, {name}!",
+    "description": "We are very glad that you joined us. Please confirm your email to complete registration. To do this, simply click on the link below:",
+    "confirmButton": "Confirm email",
+    "helpText": "If the \"Confirm email\" button doesn't work, try copying and pasting the URL into your browser. If you still have problems with changing your password, then <a href=\"mailto:sniff.test.dev@gmail.com\">contact us</a>."
+  },
+  "cart": {
+    "title": "Cart",
+    "empty": {
+      "title": "Your cart is empty",
+      "description": "Add items to your cart to continue shopping",
+      "goToCatalog": "Go to catalog"
+    },
+    "itemCount": {
+      "one": "item",
+      "many": "items"
+    },
+    "table": {
+      "product": "Product",
+      "price": "Price",
+      "quantity": "Quantity",
+      "total": "Total",
+      "actions": "Actions",
+      "unknownProduct": "Unknown product"
+    },
+    "summary": {
+      "total": "Total:",
+      "confirmOrder": "Confirm order",
+      "confirming": "Confirming...",
+      "clearCart": "Clear cart"
+    },
+    "messages": {
+      "updateQuantityError": "Error updating quantity",
+      "itemRemoved": "Item removed from cart",
+      "removeItemError": "Error removing item",
+      "cartCleared": "Cart cleared",
+      "clearCartError": "Error clearing cart",
+      "cartEmpty": "Cart is empty",
+      "orderConfirmed": "Order confirmed! Check your email for details.",
+      "confirmOrderError": "Error confirming order",
+      "clearCartConfirm": "Are you sure you want to remove all items from the cart?"
+    }
+  },
+  "profile": {
+    "signInRequired": "Please sign in to view your profile",
+    "signIn": "Sign In",
+    "user": "User",
+    "role": "Role:",
+    "updateProfile": "Update Profile",
+    "changePassword": "Change Password",
+    "deleteProfile": "Delete Profile",
+    "deleteConfirm": "Are you sure you want to delete your profile? This action cannot be undone.",
+    "favoriteProducts": "Favorite Products",
+    "noFavorites": "No favorite products yet. Start adding products to your favorites!",
+    "changePasswordPage": {
+      "title": "Change Password",
+      "signInRequired": "Please sign in to change your password",
+      "currentPassword": "Current Password",
+      "currentPasswordPlaceholder": "Enter your current password",
+      "newPassword": "New Password",
+      "newPasswordPlaceholder": "Enter your new password",
+      "confirmPassword": "Confirm New Password",
+      "confirmPasswordPlaceholder": "Confirm your new password",
+      "button": "Change Password",
+      "success": "Password changed successfully",
+      "error": "Failed to change password"
+    },
+    "updateProfilePage": {
+      "title": "Update Profile",
+      "signInRequired": "Please sign in to update your profile",
+      "uploadPhoto": "Upload Photo",
+      "fullName": "Full Name",
+      "fullNamePlaceholder": "Enter your full name",
+      "email": "Email",
+      "emailPlaceholder": "Enter your email",
+      "saveChanges": "Save Changes",
+      "success": "Profile updated successfully",
+      "error": "Failed to update profile"
+    }
+  },
+  "forgotPassword": {
+    "title": "Forgot Password",
+    "description": "Enter your email address and we'll send you a link to reset your password.",
+    "email": "Email",
+    "sendResetLink": "Send Reset Link",
+    "sending": "Sending...",
+    "success": "If the email exists, a password reset link has been sent.",
+    "error": "Failed to send reset link. Please try again.",
+    "back": "Back to Sign In"
+  },
+  "resetPassword": {
+    "title": "Reset Password",
+    "description": "Enter your new password below.",
+    "newPassword": "New Password",
+    "confirmPassword": "Confirm Password",
+    "passwordHint": "Password must be at least 8 characters long",
+    "resetPassword": "Reset Password",
+    "resetting": "Resetting...",
+    "success": "Password has been reset successfully. Redirecting to sign in...",
+    "error": "Failed to reset password. The link may have expired.",
+    "invalidToken": "Invalid or missing reset token. Redirecting...",
+    "passwordsNotMatch": "Passwords do not match",
+    "passwordTooShort": "Password must be at least 8 characters long",
+    "back": "Back to Sign In"
+  },
+  "policy": {
+    "title": "Privacy Policy",
+    "lastUpdated": "Last updated: January 2025",
+    "introduction": {
+      "title": "Introduction",
+      "text": "We respect your privacy and are committed to protecting your personal data. This privacy policy explains how we collect, use, and protect your information when you use our website and services."
+    },
+    "dataCollection": {
+      "title": "Data Collection",
+      "text": "We collect the following types of personal data:",
+      "items": {
+        "name": "Name and contact information (email address)",
+        "email": "Account information (if you create a profile)",
+        "profile": "Profile information (photo, delivery address)",
+        "orders": "Order information and purchase history",
+        "device": "Technical information (IP address, browser type, device)"
+      }
+    },
+    "oauth": {
+      "title": "Social Media Authentication",
+      "text": "We provide the ability to authenticate through Google and Facebook. When using these services, we receive access to limited information from your profile:",
+      "google": {
+        "title": "Google OAuth:",
+        "text": "We receive your name, email address, and profile photo. This information is used only to create and manage your account. We do not have access to your Google password or other confidential information."
+      },
+      "facebook": {
+        "title": "Facebook OAuth:",
+        "text": "We receive your name, email address, and profile photo. This information is used only to create and manage your account. We do not have access to your Facebook password or other confidential information."
+      }
+    },
+    "dataUsage": {
+      "title": "Data Usage",
+      "text": "We use your personal data to:",
+      "items": {
+        "processing": "Process and fulfill your orders",
+        "communication": "Communicate with you regarding orders and services",
+        "improvement": "Improve our website and services",
+        "security": "Ensure security and prevent fraud"
+      }
+    },
+    "cookies": {
+      "title": "Use of Cookies",
+      "text": "We use cookies to save your settings, authentication, and improve user experience. You can configure your browser to refuse cookies, but this may affect the functionality of the site."
+    },
+    "dataSecurity": {
+      "title": "Data Security",
+      "text": "We take technical and organizational measures to protect your personal data from unauthorized access, loss, or destruction. Your passwords are stored in encrypted form, and we never store passwords from your social networks."
+    },
+    "userRights": {
+      "title": "Your Rights",
+      "text": "You have the right to:",
+      "items": {
+        "access": "Access your personal data",
+        "correction": "Correct inaccurate or incomplete data",
+        "deletion": "Request deletion of your data",
+        "objection": "Object to the processing of your data"
+      }
+    },
+    "thirdParty": {
+      "title": "Data Sharing with Third Parties",
+      "text": "We do not sell or share your personal data with third parties, except when necessary to fulfill orders (e.g., delivery services) or as required by law."
+    },
+    "changes": {
+      "title": "Policy Changes",
+      "text": "We may periodically update this privacy policy. We will notify you of any changes through our website or email."
+    },
+    "contact": {
+      "title": "Contact Information",
+      "text": "If you have any questions about this privacy policy or wish to exercise your rights, please contact us:",
+      "email": "Email"
+    }
+  },
+  "home": {
+    "categories": "Categories",
+    "latestProducts": "Latest products",
+    "welcome": "Welcome to Shop!"
+  },
+  "products": {
+    "noProductsFound": "No products found",
+    "noDescription": "No description",
+    "noDescriptionAvailable": "No description available.",
+    "image": "Image",
+    "noImage": "No image",
+    "noImageAvailable": "No image available"
+  },
+  "filters": {
+    "title": "Filters",
+    "reset": "Reset",
+    "applyFilter": "Apply Filter",
+    "categories": "Categories",
+    "selectCategories": "Select Categories",
+    "allCategories": "All Categories",
+    "categoriesSelected": "{count} categories selected",
+    "categorySpecificFilters": "Category Specific Filters",
+    "priceRange": "Price Range:",
+    "minPrice": "Min Price",
+    "maxPrice": "Max Price",
+    "showOnlyFavorites": "Show only favorites",
+    "sortBy": "Sort By",
+    "order": "Order",
+    "sortOptions": {
+      "title": "Title",
+      "price": "Price",
+      "dateCreated": "Date Created",
+      "dateUpdated": "Date Updated"
+    },
+    "sortOrder": {
+      "ascending": "Ascending",
+      "descending": "Descending"
+    },
+    "loading": "Loading..."
+  },
+  "header": {
+    "search": "Search",
+    "userProfile": "User profile",
+    "signIn": "Sign in"
+  },
+  "productDetail": {
+    "productNotFound": "Product not found",
+    "productNotFoundDescription": "The product you are looking for does not exist.",
+    "productNameRequired": "Product name is required",
+    "failedToLoadProduct": "Failed to load product",
+    "removedFromFavorites": "Removed from favorites",
+    "addedToFavorites": "Added to favorites",
+    "failedToUpdateFavorites": "Failed to update favorites",
+    "productAddedToCart": "Product added to cart",
+    "failedToAddToCart": "Failed to add product to cart",
+    "adding": "Adding...",
+    "addToCart": "Add to Cart",
+    "addToFavorites": "Add to favorites",
+    "productId": "Product ID:"
+  },
+  "search": {
+    "searchResults": "Search Results:",
+    "found": "Found {total} {total, plural, one {result} other {results}}",
+    "noProductsFound": "No products found for \"{query}\". Try different keywords.",
+    "tryAgain": "Please try again with a different search query.",
+    "searchQueryRequired": "Search query is required",
+    "failedToLoadResults": "Failed to load search results"
+  },
+  "category": {
+    "categoryNotFound": "Category not found",
+    "categoryNotFoundDescription": "The category you are looking for does not exist.",
+    "noProductsInCategory": "No products found in this category."
+  },
+  "address": {
+    "deliveryAddress": "Delivery Address",
+    "city": "City",
+    "selectCity": "Select city",
+    "addNewCity": "+ Add new city",
+    "newCityName": "New city name",
+    "enterCityName": "Enter city name",
+    "cityNameRequired": "City name is required",
+    "street": "Street",
+    "enterStreet": "Enter street name",
+    "building": "Building",
+    "buildingNumber": "Building number",
+    "apartment": "Apartment",
+    "apartmentNumber": "Apartment number (optional)",
+    "postalCode": "Postal code",
+    "postalCodeOptional": "Postal code (optional)",
+    "label": "Label",
+    "labelPlaceholder": "e.g., Home, Work (optional)",
+    "setAsDefault": "Set this address as default",
+    "saveAddress": "Save address",
+    "cancel": "Cancel"
+  }
+}

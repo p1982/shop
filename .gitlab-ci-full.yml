@@ -1,0 +1,330 @@
+# .gitlab-ci.yml
+image: node:22
+
+stages: [lint, test, build, e2e, security, quality, deploy]
+
+variables:
+  CI: 'true'
+  NODE_ENV: production
+  NX_CLOUD_DISTRIBUTED_EXECUTION: 'false'
+  HUSKY: '0'
+  npm_config_ignore_scripts: 'true'
+  CACHE_VERSION: 'v2'
+
+# Include shared configuration
+include:
+  - local: '.gitlab-ci-shared.yml'
+  - local: 'backend/.gitlab-ci.yml'
+  - local: 'frontend/.gitlab-ci.yml'
+  - local: 'ui/.gitlab-ci.yml'
+  - local: 'shared/.gitlab-ci.yml'
+  - local: 'backend-e2e/.gitlab-ci.yml'
+
+# Cache disabled to avoid old artifacts
+# cache:
+#   key: ${CI_COMMIT_REF_SLUG}-v2
+#   paths:
+#     - node_modules/
+#     - .nx/cache/
+#   policy: pull-push
+#   when: always
+
+# Backend Lint
+backend-lint:
+  stage: lint
+  interruptible: true
+  script:
+    - echo "Clearing any old cache..."
+    - rm -rf node_modules .nx/cache
+    - echo "Installing dependencies for backend-lint..."
+    - npm ci --legacy-peer-deps
+    - echo "Verifying Nx installation..."
+    - npx nx --version
+    - |
+      if [ "$CI_PIPELINE_SOURCE" = "merge_request_event" ]; then
+        git fetch origin "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME":"refs/remotes/origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" || true
+        npx nx affected -t lint --base="origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" --head="$CI_COMMIT_SHA" --projects=backend
+      else
+        npx nx lint backend
+      fi
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - backend/**/*
+        - shared/**/*
+        - nx.json
+        - tsconfig.base.json
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+# Frontend Lint
+frontend-lint:
+  stage: lint
+  interruptible: true
+  script:
+    - echo "Clearing any old cache..."
+    - rm -rf node_modules .nx/cache
+    - echo "Installing dependencies for frontend-lint..."
+    - npm ci --legacy-peer-deps
+    - echo "Verifying Nx installation..."
+    - npx nx --version
+    - |
+      if [ "$CI_PIPELINE_SOURCE" = "merge_request_event" ]; then
+        git fetch origin "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME":"refs/remotes/origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" || true
+        npx nx affected -t lint --base="origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" --head="$CI_COMMIT_SHA" --projects=frontend
+      else
+        npx nx lint frontend
+      fi
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - frontend/**/*
+        - shared/**/*
+        - nx.json
+        - tsconfig.base.json
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+# UI Library Lint
+ui-lint:
+  stage: lint
+  interruptible: true
+  script:
+    - echo "Clearing any old cache..."
+    - rm -rf node_modules .nx/cache
+    - echo "Installing dependencies for ui-lint..."
+    - npm ci --legacy-peer-deps
+    - echo "Verifying Nx installation..."
+    - npx nx --version
+    - |
+      if [ "$CI_PIPELINE_SOURCE" = "merge_request_event" ]; then
+        git fetch origin "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME":"refs/remotes/origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" || true
+        npx nx affected -t lint --base="origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" --head="$CI_COMMIT_SHA" --projects=ui
+      else
+        npx nx lint ui
+      fi
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - ui/**/*
+        - shared/**/*
+        - nx.json
+        - tsconfig.base.json
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+# Backend Test
+backend-test:
+  stage: test
+  interruptible: true
+  script:
+    - echo "Clearing any old cache..."
+    - rm -rf node_modules .nx/cache
+    - echo "Installing dependencies for backend-test..."
+    - npm ci --legacy-peer-deps
+    - echo "Verifying Nx installation..."
+    - npx nx --version
+    - |
+      if [ "$CI_PIPELINE_SOURCE" = "merge_request_event" ]; then
+        git fetch origin "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME":"refs/remotes/origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" || true
+        npx nx affected -t test --base="origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" --head="$CI_COMMIT_SHA" --projects=backend
+      else
+        npx nx test backend --coverage
+      fi
+  coverage: '/All files[^|]*\|[^|]*\s+([\d\.]+)/'
+  artifacts:
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage/backend/cobertura-coverage.xml
+    paths:
+      - coverage/backend/
+    expire_in: 1 week
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - backend/**/*
+        - shared/**/*
+        - nx.json
+        - tsconfig.base.json
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+# Frontend Test
+frontend-test:
+  stage: test
+  interruptible: true
+  script:
+    - echo "Clearing any old cache..."
+    - rm -rf node_modules .nx/cache
+    - echo "Installing dependencies for frontend-test..."
+    - npm ci --legacy-peer-deps
+    - echo "Verifying Nx installation..."
+    - npx nx --version
+    - |
+      if [ "$CI_PIPELINE_SOURCE" = "merge_request_event" ]; then
+        git fetch origin "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME":"refs/remotes/origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" || true
+        npx nx affected -t test --base="origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" --head="$CI_COMMIT_SHA" --projects=frontend
+      else
+        npx nx test frontend --coverage
+      fi
+  coverage: '/All files[^|]*\|[^|]*\s+([\d\.]+)/'
+  artifacts:
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage/frontend/cobertura-coverage.xml
+    paths:
+      - coverage/frontend/
+    expire_in: 1 week
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - frontend/**/*
+        - shared/**/*
+        - nx.json
+        - tsconfig.base.json
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+# UI Library Test
+ui-test:
+  stage: test
+  interruptible: true
+  script:
+    - echo "Clearing any old cache..."
+    - rm -rf node_modules .nx/cache
+    - echo "Installing dependencies for ui-test..."
+    - npm ci --legacy-peer-deps
+    - echo "Verifying Nx installation..."
+    - npx nx --version
+    - |
+      if [ "$CI_PIPELINE_SOURCE" = "merge_request_event" ]; then
+        git fetch origin "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME":"refs/remotes/origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" || true
+        npx nx affected -t test --base="origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" --head="$CI_COMMIT_SHA" --projects=ui
+      else
+        npx nx test ui --coverage
+      fi
+  coverage: '/All files[^|]*\|[^|]*\s+([\d\.]+)/'
+  artifacts:
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage/ui/cobertura-coverage.xml
+    paths:
+      - coverage/ui/
+    expire_in: 1 week
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - ui/**/*
+        - shared/**/*
+        - nx.json
+        - tsconfig.base.json
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+# Backend Build
+backend-build:
+  stage: build
+  needs: [backend-lint, backend-test]
+  interruptible: true
+  script:
+    - |
+      if [ "$CI_PIPELINE_SOURCE" = "merge_request_event" ]; then
+        git fetch origin "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME":"refs/remotes/origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" || true
+        npx nx affected -t build --base="origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" --head="$CI_COMMIT_SHA" --projects=backend
+      else
+        npx nx build backend
+      fi
+  artifacts:
+    paths:
+      - dist/backend/
+    expire_in: 1 week
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - backend/**/*
+        - shared/**/*
+        - nx.json
+        - tsconfig.base.json
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+# Frontend Build
+frontend-build:
+  stage: build
+  needs: [frontend-lint, frontend-test]
+  interruptible: true
+  script:
+    - |
+      if [ "$CI_PIPELINE_SOURCE" = "merge_request_event" ]; then
+        git fetch origin "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME":"refs/remotes/origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" || true
+        npx nx affected -t build --base="origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" --head="$CI_COMMIT_SHA" --projects=frontend
+      else
+        npx nx build frontend
+      fi
+  artifacts:
+    paths:
+      - dist/frontend/
+    expire_in: 1 week
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - frontend/**/*
+        - shared/**/*
+        - nx.json
+        - tsconfig.base.json
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+# UI Library Build
+ui-build:
+  stage: build
+  needs: [ui-lint, ui-test]
+  interruptible: true
+  script:
+    - |
+      if [ "$CI_PIPELINE_SOURCE" = "merge_request_event" ]; then
+        git fetch origin "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME":"refs/remotes/origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" || true
+        npx nx affected -t build --base="origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" --head="$CI_COMMIT_SHA" --projects=ui
+      else
+        npx nx build ui
+      fi
+  artifacts:
+    paths:
+      - dist/ui/
+    expire_in: 1 week
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - ui/**/*
+        - shared/**/*
+        - nx.json
+        - tsconfig.base.json
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+# E2E Tests
+e2e-tests:
+  stage: e2e
+  interruptible: true
+  script:
+    - echo "Clearing any old cache..."
+    - rm -rf node_modules .nx/cache
+    - echo "Installing dependencies for e2e-tests..."
+    - npm ci --legacy-peer-deps
+    - echo "Verifying Nx installation..."
+    - npx nx --version
+    - |
+      if [ "$CI_PIPELINE_SOURCE" = "merge_request_event" ]; then
+        git fetch origin "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME":"refs/remotes/origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" || true
+        npx nx affected -t e2e --base="origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" --head="$CI_COMMIT_SHA" --projects=backend-e2e
+      else
+        npx nx e2e backend-e2e
+      fi
+  artifacts:
+    paths:
+      - coverage/backend-e2e/
+    expire_in: 1 week
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - backend/**/*
+        - frontend/**/*
+        - backend-e2e/**/*
+        - shared/**/*
+        - nx.json
+        - tsconfig.base.json
+    - if: '$CI_COMMIT_BRANCH == "main"'
